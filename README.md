@@ -12,6 +12,8 @@ A modern, production-ready template for building full-stack React applications u
 - 🔄 Data loading and mutations
 - 🔒 TypeScript by default
 - 🎉 TailwindCSS for styling
+- 🗄️ SQLite database with better-sqlite3
+- 📝 CRUD operations example (Notes app)
 - 📖 [React Router docs](https://reactrouter.com/)
 
 ## Getting Started
@@ -34,6 +36,45 @@ npm run dev
 
 Your application will be available at `http://localhost:5173`.
 
+The SQLite database will be automatically created at `./data/sqlite.db` on first run.
+
+### Local Development with SQLite
+
+**You do NOT need Docker for local development.** The app will work perfectly fine running locally with Node.js.
+
+When you run `npm run dev`, the application will:
+1. Create a `./data` directory if it doesn't exist
+2. Initialize a SQLite database at `./data/sqlite.db`
+3. Create the necessary tables automatically
+
+The database file is stored locally and persists between restarts. You can inspect it with:
+
+```bash
+sqlite3 ./data/sqlite.db
+```
+
+**Do I need to develop in a container to mimic the SQLite volume?**
+
+**No!** You don't need to use containers for local development. Here's why:
+
+- **Local**: SQLite file is stored at `./data/sqlite.db` (created automatically)
+- **Production (Fly.io)**: SQLite file is stored at `/data/sqlite.db` on the mounted volume
+- Both use the same SQLite database engine via better-sqlite3
+- The `DATABASE_PATH` environment variable controls the location
+
+The only difference is the file path, which is handled by the environment variable `DATABASE_PATH`:
+- Local (default): `./data/sqlite.db`
+- Fly.io (from fly.toml): `/data/sqlite.db`
+
+If you want to test with Docker locally (optional):
+
+```bash
+docker build -t my-app .
+docker run -p 3000:3000 -v $(pwd)/data:/data my-app
+```
+
+This mounts your local `./data` directory into the container at `/data`, simulating the Fly.io volume.
+
 ## Building for Production
 
 Create a production build:
@@ -42,7 +83,62 @@ Create a production build:
 npm run build
 ```
 
+## Database Management
+
+### View Your Data
+
+Using SQLite CLI:
+```bash
+sqlite3 ./data/sqlite.db
+```
+
+SQLite commands:
+```sql
+.tables                  -- List all tables
+.schema notes           -- Show table schema
+SELECT * FROM notes;    -- View all notes
+.quit                   -- Exit
+```
+
+### Reset Database
+
+To start fresh, simply delete the database file:
+```bash
+rm -rf ./data
+```
+
+It will be recreated on next run.
+
 ## Deployment
+
+### Fly.io Deployment (Recommended)
+
+This app is configured for Fly.io with SQLite on a persistent volume. See [FLY_SETUP.md](./FLY_SETUP.md) for detailed instructions.
+
+**Quick Deploy:**
+
+1. Install Fly CLI and login:
+   ```bash
+   fly auth login
+   ```
+
+2. Launch app (don't deploy yet):
+   ```bash
+   fly launch --no-deploy
+   ```
+
+3. Create SQLite volume:
+   ```bash
+   fly volumes create sqlite_data --region iad --size 1
+   ```
+
+4. Deploy:
+   ```bash
+   fly deploy
+   ```
+
+For more details, volume management, backups, and troubleshooting, see [FLY_SETUP.md](./FLY_SETUP.md).
+
 
 ### Docker Deployment
 

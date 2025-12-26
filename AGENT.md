@@ -1,0 +1,3 @@
+- do not create summary files
+- react router v7 application in framework mode
+- deployed on fly.io
