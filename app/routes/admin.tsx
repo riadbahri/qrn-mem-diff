@@ -2,7 +2,6 @@ import type { Route } from "./+types/admin";
 import { Form, useLoaderData, useActionData } from "react-router";
 import { requireAdmin, auth } from "~/lib/auth.server";
 import { db } from "~/lib/db.server";
-import bcrypt from "bcrypt";
 
 export function meta() {
   return [{ title: "Admin - User Management" }];
@@ -111,15 +110,26 @@ export async function action({ request }: Route.ActionArgs) {
       db.prepare("DELETE FROM session WHERE userId = ?").run(userId);
       db.prepare("DELETE FROM account WHERE userId = ? AND providerId = 'credential'").run(userId);
       
-      // Create new account record with hashed password
-      const hashedPassword = bcrypt.hashSync(newPassword, 10);
+      // Use Better Auth's built-in password hashing (scrypt)
+      const ctx = await auth.$context;
+      const hashedPassword = await ctx.password.hash(newPassword);
+      
+      // Generate a random ID for the account (matches Better Auth's format)
+      const generateId = () => {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let result = '';
+        for (let i = 0; i < 32; i++) {
+          result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+      };
       
       db.prepare(`
         INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt)
         VALUES (?, ?, 'credential', ?, ?, ?, ?)
       `).run(
-        `credential:${user.email}`,
-        user.email,
+        generateId(),  // Random ID for the account record
+        userId,        // accountId should be the userId (matches Better Auth's convention)
         userId,
         hashedPassword,
         Date.now(),
@@ -144,9 +154,14 @@ export default function Admin() {
       <div className="max-w-4xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-4xl font-bold text-gray-900">User Management</h1>
-          <a href="/" className="text-blue-600 hover:text-blue-800 font-medium">
-            ← Back to Notes
-          </a>
+          <div className="flex items-center gap-4">
+            <a href="/profile" className="text-blue-600 hover:text-blue-800 font-medium">
+              Profile
+            </a>
+            <a href="/" className="text-blue-600 hover:text-blue-800 font-medium">
+              ← Back to Notes
+            </a>
+          </div>
         </div>
 
         {/* Create User Form */}
