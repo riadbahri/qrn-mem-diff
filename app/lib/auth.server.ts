@@ -23,7 +23,14 @@ export const auth = betterAuth({
     "http://localhost:5173", // Vite dev server
     "http://127.0.0.1:3000",
     "http://127.0.0.1:5173",
+    "https://qrn-mem-diff.fly.dev", // Production URL
+    ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS ? process.env.BETTER_AUTH_TRUSTED_ORIGINS.split(",") : []),
   ],
+  rateLimit: {
+    window: 900000, // 15 minutes in milliseconds
+    max: 10, // 10 attempts per window (more lenient than default)
+    storage: "memory", // Use in-memory storage for rate limiting
+  },
   emailAndPassword: {
     enabled: true,
   },
