@@ -5,12 +5,16 @@
   "scripts": {
     "build": "react-router build",
     "dev": "react-router dev",
+    "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
     "@react-router/node": "7.10.1",
     "@react-router/serve": "7.10.1",
+    "@types/bcrypt": "^6.0.0",
+    "bcrypt": "^6.0.0",
+    "better-auth": "^1.4.9",
     "better-sqlite3": "^12.5.0",
     "isbot": "^5.1.31",
     "react": "^19.2.3",
