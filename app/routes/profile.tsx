@@ -76,6 +76,9 @@ export default function Profile() {
               <Link to="/" className="text-xl font-bold text-gray-900">
                 Notes App
               </Link>
+              <Link to="/main" className="text-blue-600 font-medium">
+                Main
+              </Link>
               <Link to="/profile" className="text-blue-600 font-medium">
                 Profile
               </Link>

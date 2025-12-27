@@ -82,6 +82,9 @@ export default function Home() {
                 Admin
               </a>
             )}
+            <a href="/main" className="text-blue-600 hover:text-blue-800 font-medium">
+              Main
+            </a>
             <a href="/profile" className="text-blue-600 hover:text-blue-800 font-medium">
               Profile
             </a>

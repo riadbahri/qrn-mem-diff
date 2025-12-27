@@ -5,5 +5,6 @@ export default [
   route("login", "routes/login.tsx"),
   route("admin", "routes/admin.tsx"),
   route("profile", "routes/profile.tsx"),
+  route("main", "routes/main.tsx"),
   route("api/auth/*", "routes/api.auth.$.ts"),
 ] satisfies RouteConfig;
